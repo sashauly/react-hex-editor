@@ -227,10 +227,12 @@ const HexEditorRow = ({
                 : isSelectionEnd
             );
 
+            const isPendingNybble = offset === selectionStart && nybbleHigh != null;
+
             let value = null;
-            if (offset < data.length) {
-              value = offset === selectionStart && nybbleHigh != null
-                ? (nybbleHigh << 4) | (0x0f & data[offset])
+            if (offset < data.length || (offset === data.length && isPendingNybble)) {
+              value = isPendingNybble
+                ? (nybbleHigh << 4) | (0x0f & (data[offset] ?? 0))
                 : data[offset];
             }
 

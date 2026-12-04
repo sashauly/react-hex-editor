@@ -383,6 +383,7 @@ test("insert mode cuts bytes, edits empty and EOF positions, and restores select
 
   await field.press("Shift+Tab");
   await field.press("a");
+  await expect(byte(page, 0)).toHaveText("a0");
   await expect(length).toHaveText("0");
   await field.press("b");
   await expect(byte(page, 0)).toHaveText("ab");

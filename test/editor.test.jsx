@@ -627,6 +627,24 @@ describe("controlled edit operations", () => {
     expect(data).toEqual([0x11, 0x22]);
   });
 
+  it.each([
+    ["an empty buffer", []],
+    ["the end of the buffer", [0x11, 0x22]],
+  ])("previews the first nibble at %s insertion position", (_label, data) => {
+    const onEdit = vi.fn();
+    render({ data, onEdit, editBehavior: "insert" });
+    act(() => ref.current.setSelectionRange(data.length));
+    key(65);
+    expect(byte(data.length).textContent).toBe("a0");
+    expect(byte(data.length).classList.contains("cursor")).toBe(true);
+    key(66);
+    expect(onEdit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      offset: data.length,
+      deleteCount: 0,
+      insert: [0xab],
+    }));
+  });
+
   it("keeps a newer selection when the owner applies an older edit", () => {
     const onEdit = vi.fn();
     const props = { data: [0x11, 0x22], onEdit, editBehavior: "insert" };
